@@ -267,9 +267,12 @@ button:active,.s:active,.mh:active,.dh:active,.last:active{transform:scale(.97);
 @media (display-mode:standalone){
   body{-webkit-user-select:none;user-select:none}
   .ar-t,.id,.lat,#flow,input{-webkit-user-select:text;user-select:text}
-  header{padding-top:calc(14px + env(safe-area-inset-top))}
   #inst{display:none!important}
 }
+header{padding-top:calc(14px + env(safe-area-inset-top))}
+@media (orientation:landscape) and (max-height:520px){header{padding-top:calc(8px + env(safe-area-inset-top))}}
+#dk{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:36px}
+header button{min-height:36px}
 /* ===== Tema baru: zinc minimalis + aksen amber ===== */
 body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;
  background:radial-gradient(60% 320px at 50% -60px,var(--glow),transparent) no-repeat,radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--tx) 7%,transparent) 1px,transparent 0) 0 0/22px 22px,var(--bg);background-attachment:fixed}
@@ -320,6 +323,7 @@ body.dark .tabs button.on,body.dark .seg button.on,body.dark .chips button.on{co
 <body>
 <header>
   <h1 onclick="home()"><i class="lg"></i>Al-Qur'an <span>Digital</span></h1>
+  <button id="dk" onclick="toggleDark()" title="Mode gelap / terang" aria-label="Ganti mode gelap atau terang"></button>
   <button id="inst" onclick="instApp()" title="Pasang di HP">📲 Pasang</button>
 </header>
 <div class="credit">made by dlepo</div>
@@ -333,7 +337,10 @@ const app=$('#app');
 let surahs=[], player=new Audio(), qari='05';
 const cache={};
 const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-document.body.classList.remove('dark');
+const DK_SUN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',DK_MOON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function applyDark(d){document.body.classList.toggle('dark',d);const b=document.getElementById('dk');if(b)b.innerHTML=d?DK_SUN:DK_MOON;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#09090b':'#fafafa'}
+function toggleDark(){const d=!document.body.classList.contains('dark');ls.set('dark',d);applyDark(d)}
+applyDark(ls.get('dark',null)===null?!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches):!!ls.get('dark',null));
 document.documentElement.style.setProperty('--fs',ls.get('fs',30)+'px');
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
 const fetchSurah=async n=>cache[n]||(cache[n]=(await getJSON(API+'/surat/'+n)).data);

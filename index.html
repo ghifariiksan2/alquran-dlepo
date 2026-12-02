@@ -256,7 +256,7 @@ button:active,.s:active,.mh:active,.dh:active,.last:active{transform:scale(.97);
   #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--bd)}
   #bnav button{flex:1;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-family:inherit;cursor:pointer;border-radius:10px}
   #bnav button svg{width:22px;height:22px}
-  #bnav button small{font-size:10.5px;font-weight:500;letter-spacing:0}
+  #bnav button small{font-size:10px;white-space:nowrap;font-weight:500;letter-spacing:0}
   #bnav button.on{color:var(--acc)}
   #bmore{position:fixed;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.14);flex-direction:column;min-width:190px}
   #bmore.open{display:flex}
@@ -365,17 +365,18 @@ const ICON={
  alaq:IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
  tasbih:IC('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>'),
  more:IC('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>')};
-const BN=[['quran','Al-Qur\'an'],['cerita','Story'],['doa','Doa'],['maghrib','Maghrib'],['tasbih','Tasbih']];
+const BN=[['quran','Al-Qur\'an'],['maghrib','Maghrib'],['asma','Asmaul Husna'],['alaq',"Al-'Alaq"]];
+const BM=[['cerita','Story Mode'],['doa','Doa'],['tasbih','Tasbih']];
 function moreToggle(){const m=$('#bmore');if(m)m.classList.toggle('open')}
 function setTab(t){
   ls.set('tab',t);
   const T=[['quran','📖','Al-Qur\'an'],['cerita','📚',"Al-Qur'an (Story Mode)"],['asma','✨','Asmaul Husna'],['doa','🤲','Doa'],['maghrib','🌇','Maghrib Rutinity'],['alaq','📜',"Al-'Alaq"],['tasbih','📿','Tasbih']];
   $('#tabs').innerHTML=T.map(x=>`<button class="${x[0]==t?'on':''}" onclick="setTab('${x[0]}')"><span>${ICON[x[0]]}</span>${x[2]}</button>`).join('');
   const bn=$('#bnav');
-  if(bn){const sec=t=='asma'||t=='alaq';
+  if(bn){const sec=BM.some(x=>x[0]==t);
     bn.innerHTML=BN.map(x=>`<button class="${x[0]==t?'on':''}" onclick="setTab('${x[0]}')">${ICON[x[0]]}<small>${x[1]}</small></button>`).join('')
       +`<button class="${sec?'on':''}" onclick="moreToggle()">${ICON.more}<small>Lainnya</small></button>`;
-    const bm=$('#bmore');if(bm){bm.classList.remove('open');bm.innerHTML=`<button onclick="setTab('asma')">${ICON.asma}Asmaul Husna</button><button onclick="setTab('alaq')">${ICON.alaq}Al-'Alaq</button>`}}
+    const bm=$('#bmore');if(bm){bm.classList.remove('open');bm.innerHTML=BM.map(x=>`<button onclick="setTab('${x[0]}')">${ICON[x[0]]}${x[1]}</button>`).join('')}}
   window.scrollTo(0,0);
   if(t=='quran')viewQuran();else if(t=='cerita')viewQuran(true);else if(t=='asma')viewAsma();else if(t=='doa')viewDoa();else if(t=='maghrib')viewMaghrib();else if(t=='alaq')viewAlaq();else viewTasbih();
 }
